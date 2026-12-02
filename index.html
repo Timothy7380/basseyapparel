@@ -505,8 +505,8 @@ footer{padding-block:64px 40px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const IMG=n=>`img2/${n}.webp`;
-const PRODUCTS=[
+const IMG=n=>/^(https?:|data:)/.test(n)?n:`img2/${n}.webp`;
+let PRODUCTS=[
  {id:'agb-ivory',name:'Ivory Embroidered Agbada',cat:'Agbada',price:285000,tag:'Best seller',tone:'Light',img:['agb-ivory'],
   desc:'Flowing white agbada with a grey geometric hand-embroidered chest panel. Comes with inner kaftan, trousers and cap.'},
  {id:'kft-wine',name:'Wine Embroidered Kaftan',cat:'Kaftan',price:95000,tag:'Best seller',tone:'Wine',img:['kft-wine','kft-wine-2'],
@@ -532,6 +532,7 @@ const PRODUCTS=[
  {id:'cap-emb',name:'Embroidered Fila Cap',cat:'Caps',price:25000,tag:'',tone:'Blue',img:['cap-emb'],
   desc:'Navy fila cap with silver star embroidery. Finishes any kaftan or agbada.'},
 ];
+try{const c=JSON.parse(localStorage.getItem('bs-cat')||'null');if(Array.isArray(c)&&c.length&&c.every(x=>x&&x.id&&x.img&&x.img.length))PRODUCTS=c}catch(e){}
 const SIZES=['S','M','L','XL','XXL'];
 const COLTEXT={All:'Native menswear for weddings, Fridays, the office and the owambe. Every piece comes ready-to-wear or bespoke.',
  Agbada:'Three-piece agbada with hand embroidery, cut to fall wide and move well. Built for the big day.',
@@ -571,7 +572,8 @@ function cardHtml(p,i){
     <div class="info"><h4>${esc(p.name)}</h4><span class="meta">${p.cat} · ${p.cat==='Caps'?'One size':'S – XXL'}</span><span class="price">${naira(p.price)}</span></div>
   </article>`;
 }
-$('#rail').innerHTML=PRODUCTS.filter(p=>p.tag==='Just in'||p.tag==='Best seller').map(cardHtml).join('');
+function renderRail(){$('#rail').innerHTML=PRODUCTS.filter(p=>p.tag==='Just in'||p.tag==='Best seller').map(cardHtml).join('')}
+renderRail();
 $('#railPrev').onclick=()=>$('#rail').scrollBy({left:-$('#rail').clientWidth*.8,behavior:'smooth'});
 $('#railNext').onclick=()=>$('#rail').scrollBy({left:$('#rail').clientWidth*.8,behavior:'smooth'});
 $('#tones').innerHTML=TONES.map(([n,h])=>`<button class="chip" data-tone="${n}" aria-pressed="false"><span class="dot" style="background:${h}"></span>${n}</button>`).join('');
@@ -632,7 +634,7 @@ function renderPV(){
     ${p.cat!=='Caps'?`<div class="seg" role="group" aria-label="Fit"><button data-mode="rtw" aria-pressed="${mode==='rtw'}">Ready-to-wear</button><button data-mode="bsp" aria-pressed="${mode==='bsp'}">Bespoke (+₦20,000)</button></div>`:''}
     ${p.cat==='Caps'?'':mode==='rtw'?`<div><div class="opt-label"><span>Size</span><span>Chest 38″ – 48″</span></div><div class="opts">${SIZES.map(s=>`<button class="sz-b" data-size="${s}" aria-pressed="${s===size}">${s}</button>`).join('')}</div></div>`:
     `<div><div class="opt-label"><span>Your measurements</span><span>Inches</span></div><div class="meas">${MEAS.map((m,i)=>`<div class="field"><label for="m${i}">${m}</label><input id="m${i}" inputmode="decimal" data-meas="${m}" value="${esc(pv.meas[m]||'')}" placeholder="—"></div>`).join('')}</div><p class="note" style="margin:8px 0 0">Not sure? Leave these blank and we'll call to take them.</p></div>`}
-    <button class="btn" id="addBtn">Add to bag · ${naira(price)}</button>
+    ${p.soldOut?'<button class="btn" disabled style="opacity:.5">Sold out</button>':`<button class="btn" id="addBtn">Add to bag · ${naira(price)}</button>`}
     <p class="note" style="margin:0">Delivery in 2–5 working days. Bespoke ready in about 10 working days. Exchanges within 7 days on ready-to-wear.</p>
    </div></div>`;
   const s=$('#pSheet');
@@ -640,7 +642,7 @@ function renderPV(){
   s.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{pv.mode=b.dataset.mode;renderPV()});
   s.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{pv.size=b.dataset.size;s.querySelectorAll('[data-size]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   s.querySelectorAll('[data-meas]').forEach(i=>i.oninput=()=>{pv.meas[i.dataset.meas]=i.value});
-  $('#addBtn').onclick=()=>{
+  if($('#addBtn'))$('#addBtn').onclick=()=>{
     if(pv.p.cat!=='Caps'&&pv.mode==='rtw'&&!pv.size){toast('Choose a size first');s.querySelector('.sz-b').focus();return}
     addToBag(pv);closeAll();
   };
@@ -934,6 +936,18 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-book]')||e.targ
 initAuth();
 $('#news').onsubmit=e=>{e.preventDefault();if(!$('#newsEmail').checkValidity()){toast('Enter a valid email address');return}$('#newsEmail').value='';toast('You’re on the list for new drops')};
 renderGrid();updateCounts();
+async function loadCatalog(){
+  const c=window.BASSEY_CONFIG||{};if(!c.supabaseUrl||!c.supabaseKey)return;
+  try{
+    const r=await fetch(c.supabaseUrl.replace(/\/$/,'')+'/rest/v1/products?select=*&order=sort.asc,created_at.desc',{headers:{apikey:c.supabaseKey}});
+    if(!r.ok)return;const rows=await r.json();if(!Array.isArray(rows)||!rows.length)return;
+    PRODUCTS=rows.filter(x=>x.images&&x.images.length).map(x=>({id:x.id,name:x.name,cat:x.cat,price:x.price,tag:x.sold_out?'Sold out':x.tag,tone:x.tone,img:x.images,desc:x.descr,soldOut:x.sold_out}));
+    try{localStorage.setItem('bs-cat',JSON.stringify(PRODUCTS))}catch(e){}
+    bag=bag.filter(l=>byId(l.id));wish=wish.filter(byId);save('bs-bag',bag);save('bs-wish',wish);
+    renderRail();renderGrid();updateCounts();
+  }catch(e){console.warn('Catalog failed to load',e)}
+}
+loadCatalog();
 </script>
 
 </body>
