@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bassey Admin</title>
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F7F5F1;--fg:#17130F;--muted:#6E665D;--line:#E4DED5;--surface:#FFFFFF;--tile:#EFEAE2;--stage:#C8873F;--tag:#B4561D;--ok:#2E7D4F;--bad:#B3261E;--ink:#17130F;--on-ink:#F7F5F1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#131110;--fg:#F3EEE7;--muted:#A39A90;--line:#2C2824;--surface:#1C1A18;--tile:#26231F;--stage:#B27330;--tag:#E8894E;--ok:#6FBF8C;--bad:#F2867E;--ink:#F3EEE7;--on-ink:#131110;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Helvetica Now Display","Helvetica Neue",Helvetica,"Inter Tight",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:14px}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.02em}.brand span{color:var(--tag);font-weight:600;font-size:13px;margin-left:8px;letter-spacing:0}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ink);background:var(--ink);color:var(--on-ink);border-radius:999px;padding:10px 18px;font-weight:500;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.login{max-width:400px;margin:9vh auto 0}
+.login h1{font-size:28px;letter-spacing:-.03em;margin:0 0 4px}
+.note{color:var(--muted);font-size:13px}
+.field{display:grid;gap:6px;margin-top:14px}
+.field label{font-size:13px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px}
+.field textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{margin-top:12px;font-size:13px;min-height:1.2em}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.linkbtn{background:none;border:0;padding:0;color:var(--tag);font-weight:500;cursor:pointer;font-size:13px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 14px}
+.tools input,.tools select{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 14px;font-size:14px}
+.tools input{flex:1;min-width:180px}
+.list{display:grid;gap:10px;margin-bottom:60px}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px 10px}
+.item img{width:64px;height:84px;object-fit:cover;border-radius:10px;background:var(--tile)}
+.item h3{margin:0;font-size:15px;font-weight:600}
+.item .sub{color:var(--muted);font-size:13px}
+.price-in{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg);width:150px}
+.price-in input{border:0;background:transparent;width:100%;font-size:15px;font-weight:600;padding:3px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;border-radius:999px;padding:3px 9px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.chip.so.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.acts{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+@media(max-width:640px){.item{grid-template-columns:56px 1fr}.item img{width:56px;height:74px}.acts{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:20}
+.modal.on{display:flex}
+.sheet{background:var(--surface);border-radius:20px;width:min(640px,100%);padding:24px;border:1px solid var(--line)}
+.sheet h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:8px}
+.pic{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--tile);aspect-ratio:3/4}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic .cv{position:absolute;left:6px;top:6px;background:var(--ink);color:var(--on-ink);font-size:11px;border-radius:999px;padding:2px 8px}
+.pic .pa{position:absolute;inset:auto 6px 6px 6px;display:flex;gap:4px}
+.pic .pa button{flex:1;font-size:11px;border:0;border-radius:8px;padding:5px 0;background:rgba(255,255,255,.92);color:#17130F;cursor:pointer}
+.add-pic{display:grid;place-items:center;text-align:center;border:1.5px dashed var(--line);border-radius:12px;aspect-ratio:3/4;cursor:pointer;color:var(--muted);font-size:13px;padding:8px}
+.add-pic:hover{border-color:var(--stage);color:var(--fg)}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.checks label{display:flex;gap:8px;align-items:center;font-size:14px}
+.foot{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:22px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--on-ink);border-radius:999px;padding:10px 18px;font-size:14px;transition:.25s;z-index:30;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">Bassey Stitches<span>Admin</span></div><div class="sp"></div>
+<a class="btn ghost sm" href="./" target="_blank" rel="noopener">View shop</a><button class="btn ghost sm" id="outBtn" hidden>Sign out</button></div></header>
+
+<main class="wrap">
+ <section id="loginView" class="card login" hidden>
+  <h1 id="lTitle">Sign in</h1>
+  <p class="note" id="lSub">Manage products, prices and pictures.</p>
+  <form id="lForm">
+   <div class="field"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username" required></div>
+   <div class="field"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" minlength="8" required></div>
+   <div class="row" style="margin-top:18px"><button class="btn" id="lGo" type="submit">Sign in</button></div>
+  </form>
+  <div class="msg" id="lMsg"></div>
+  <p class="note" style="margin-top:14px"><button class="linkbtn" id="lSwap">First time? Create your admin login</button> · <button class="linkbtn" id="lForgot">Forgot password</button></p>
+ </section>
+
+ <section id="noAccess" class="card login" hidden>
+  <h1>No admin access</h1>
+  <p class="note">You're signed in as <b id="naEmail"></b>, but this email isn't on the admin list yet. Ask your developer to add it, then sign in again.</p>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" id="naOut">Sign out</button></div>
+ </section>
+
+ <section id="setupView" class="card login" hidden>
+  <h1>Almost ready</h1>
+  <p class="note">The admin page needs the Supabase address and publishable key in <b>config.js</b> (<code>supabaseUrl</code> and <code>supabaseKey</code>).</p>
+ </section>
+
+ <section id="appView" hidden>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Search products">
+   <select id="fCat"><option value="">All categories</option></select>
+   <button class="btn" id="newBtn">+ Add product</button>
+  </div>
+  <p class="note" id="count"></p>
+  <div class="list" id="list"></div>
+ </section>
+</main>
+
+<div class="modal" id="ed" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+ <div class="row" style="justify-content:space-between"><h2 id="edTitle">Edit product</h2><button class="btn ghost sm" data-x>Close</button></div>
+ <form id="edForm">
+  <div class="field"><label for="eName">Name</label><input id="eName" required maxlength="120" placeholder="e.g. Royal Blue Agbada"></div>
+  <div class="grid2">
+   <div class="field"><label for="ePrice">Price (₦)</label><input id="ePrice" inputmode="numeric" required placeholder="e.g. 150000"></div>
+   <div class="field"><label for="eCat">Category</label><select id="eCat"></select></div>
+   <div class="field"><label for="eTag">Label on picture</label><select id="eTag"></select></div>
+   <div class="field"><label for="eTone">Colour group</label><select id="eTone"></select></div>
+  </div>
+  <div class="field"><label for="eDesc">Description</label><textarea id="eDesc" maxlength="600" placeholder="Fabric, embroidery, what's included"></textarea></div>
+  <div class="field"><label>Pictures <span class="note">· the first one is the cover</span></label>
+   <div class="pics" id="pics"></div>
+   <input type="file" id="file" accept="image/*" multiple hidden>
+  </div>
+  <div class="checks">
+   <label><input type="checkbox" id="eVis"> Show on the website</label>
+   <label><input type="checkbox" id="eSold"> Sold out</label>
+  </div>
+  <div class="field" style="max-width:160px"><label for="eSort">Position in shop</label><input id="eSort" inputmode="numeric" placeholder="1 = first"></div>
+  <div class="msg" id="eMsg"></div>
+  <div class="foot"><button class="btn danger" type="button" id="eDel">Delete product</button><div class="row"><button class="btn ghost" type="button" data-x>Cancel</button><button class="btn" type="submit" id="eSave">Save</button></div></div>
+ </form>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const CATS=['Agbada','Kaftan','Senator','Caps'], TONES=['Light','Blue','Earth','Wine'], TAGS=['','Just in','Best seller','Statement','Limited'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const naira=n=>'₦'+Number(n||0).toLocaleString('en-NG');
+const IMG=n=>/^(https?:|data:|blob:)/.test(n)?n:`img2/${n}.webp`;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+const show=id=>['loginView','noAccess','setupView','appView'].forEach(v=>$('#'+v).hidden=v!==id);
+const CFG=window.BASSEY_CONFIG||{};
+let sb=null, items=[], cur=null, signUp=false;
+
+$('#fCat').innerHTML+=CATS.map(c=>`<option>${c}</option>`).join('');
+$('#eCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+$('#eTone').innerHTML=TONES.map(c=>`<option>${c}</option>`).join('');
+$('#eTag').innerHTML=TAGS.map(c=>`<option value="${c}">${c||'None'}</option>`).join('');
+
+async function boot(){
+  if(!CFG.supabaseUrl||!CFG.supabaseKey||!window.supabase){show('setupView');return}
+  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')newPassword()});
+  const {data}=await sb.auth.getSession();
+  data.session?enter(data.session.user):show('loginView');
+}
+async function enter(user){
+  $('#outBtn').hidden=false;
+  const {data:ok}=await sb.rpc('is_admin');
+  if(!ok){$('#naEmail').textContent=user.email;show('noAccess');return}
+  show('appView');load();
+}
+async function out(){await sb.auth.signOut();$('#outBtn').hidden=true;show('loginView')}
+$('#outBtn').onclick=out;$('#naOut').onclick=out;
+
+/* login */
+$('#lSwap').onclick=()=>{signUp=!signUp;$('#lTitle').textContent=signUp?'Create admin login':'Sign in';$('#lSub').textContent=signUp?'Use the email your developer added as admin, and choose a password of at least 8 characters.':'Manage products, prices and pictures.';$('#lGo').textContent=signUp?'Create login':'Sign in';$('#lSwap').textContent=signUp?'Already have a login? Sign in':'First time? Create your admin login';$('#lPass').autocomplete=signUp?'new-password':'current-password';$('#lMsg').textContent=''};
+$('#lForm').onsubmit=async e=>{
+  e.preventDefault();const email=$('#lEmail').value.trim().toLowerCase(),password=$('#lPass').value,m=$('#lMsg');
+  m.className='msg';m.textContent=signUp?'Creating your login…':'Signing in…';$('#lGo').disabled=true;
+  try{
+    if(signUp){const {data,error}=await sb.auth.signUp({email,password});if(error)throw error;
+      if(data.session){enter(data.session.user);return}
+      m.className='msg ok';m.textContent='Login created. Check your email to confirm it, then sign in.';signUp=true;$('#lSwap').click();return}
+    const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;enter(data.user);
+  }catch(err){m.className='msg bad';m.textContent=/Invalid login/i.test(err.message)?'Email or password is incorrect.':/not confirmed/i.test(err.message)?'This login is not confirmed yet. Check your email, or ask your developer.':err.message}
+  finally{$('#lGo').disabled=false}
+};
+$('#lForgot').onclick=async()=>{const email=$('#lEmail').value.trim();const m=$('#lMsg');if(!email){m.className='msg bad';m.textContent='Type your email above first.';return}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});
+  m.className='msg '+(error?'bad':'ok');m.textContent=error?error.message:'If that email has a login, a reset link is on its way.'};
+async function newPassword(){const p=prompt('Choose a new password (at least 8 characters)');if(!p)return;const {error}=await sb.auth.updateUser({password:p});toast(error?error.message:'Password updated')}
+
+/* list */
+async function load(){
+  const {data,error}=await sb.from('products').select('*').order('sort',{ascending:true}).order('created_at',{ascending:false});
+  if(error){toast('Could not load products: '+error.message);return}
+  items=data;render();
+}
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),c=$('#fCat').value;
+  const list=items.filter(p=>(!c||p.cat===c)&&(!q||(p.name+' '+p.cat+' '+p.descr).toLowerCase().includes(q)));
+  $('#count').textContent=`${list.length} of ${items.length} products · changes show on the website straight away`;
+  $('#list').innerHTML=list.length?list.map(p=>`<div class="item" data-id="${esc(p.id)}">
+    <img src="${esc(IMG(p.images[0]||''))}" alt="">
+    <div><h3>${esc(p.name)}</h3><div class="sub">${esc(p.cat)}${p.tag?' · '+esc(p.tag):''} · ${p.images.length} picture${p.images.length===1?'':'s'}</div>
+     <div class="chips"><button class="chip${p.visible?' on':''}" data-t="visible">${p.visible?'Showing':'Hidden'}</button><button class="chip so${p.sold_out?' on':''}" data-t="sold_out">${p.sold_out?'Sold out':'In stock'}</button></div></div>
+    <div class="acts"><label class="price-in" title="Change price, then press Enter">₦<input data-price value="${p.price}" inputmode="numeric" aria-label="Price for ${esc(p.name)}"></label><button class="btn ghost sm" data-edit>Edit</button></div>
+   </div>`).join(''):'<div class="empty">No products match.</div>';
+}
+$('#q').oninput=render;$('#fCat').onchange=render;
+const byId=id=>items.find(p=>p.id===id);
+async function patch(id,changes,msg){
+  const {data,error}=await sb.from('products').update(changes).eq('id',id).select().single();
+  if(error){toast('Not saved: '+error.message);return false}
+  Object.assign(byId(id),data);render();toast(msg||'Saved');return true;
+}
+$('#list').addEventListener('click',e=>{
+  const it=e.target.closest('.item');if(!it)return;const p=byId(it.dataset.id);
+  const t=e.target.closest('[data-t]');if(t){patch(p.id,{[t.dataset.t]:!p[t.dataset.t]},t.dataset.t==='visible'?(p.visible?'Hidden from the website':'Showing on the website'):(p.sold_out?'Back in stock':'Marked sold out'))}
+  if(e.target.closest('[data-edit]'))openEd(p);
+});
+const parsePrice=v=>Math.round(Number(String(v).replace(/[^\d.]/g,'')));
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-price]'))e.target.blur()});
+$('#list').addEventListener('focusout',e=>{
+  if(!e.target.matches('[data-price]'))return;const p=byId(e.target.closest('.item').dataset.id),v=parsePrice(e.target.value);
+  if(!v||v<0){e.target.value=p.price;toast('Enter a price in naira');return}
+  if(v!==p.price)patch(p.id,{price:v},`${p.name}: ${naira(v)}`);
+});
+
+/* editor */
+let pics=[];
+function openEd(p){
+  cur=p||null;pics=p?[...p.images]:[];
+  $('#edTitle').textContent=p?'Edit product':'Add product';
+  $('#eName').value=p?.name||'';$('#ePrice').value=p?.price??'';$('#eCat').value=p?.cat||'Agbada';$('#eTag').value=p?.tag||'';
+  $('#eTone').value=p?.tone||'Light';$('#eDesc').value=p?.descr||'';$('#eVis').checked=p?p.visible:true;$('#eSold').checked=!!p?.sold_out;
+  $('#eSort').value=p?.sort??(Math.max(0,...items.map(x=>x.sort||0))+1);$('#eDel').hidden=!p;$('#eMsg').textContent='';
+  drawPics();$('#ed').classList.add('on');$('#ed').setAttribute('aria-hidden','false');setTimeout(()=>$('#eName').focus(),50);
+}
+function closeEd(){$('#ed').classList.remove('on');$('#ed').setAttribute('aria-hidden','true')}
+$('#newBtn').onclick=()=>openEd(null);
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeEd);
+$('#ed').addEventListener('click',e=>{if(e.target.id==='ed')closeEd()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEd()});
+function drawPics(){
+  $('#pics').innerHTML=pics.map((u,i)=>`<div class="pic"><img src="${esc(IMG(u))}" alt="">${i===0?'<span class="cv">Cover</span>':''}
+    <div class="pa">${i?`<button type="button" data-cover="${i}">Make cover</button>`:''}<button type="button" data-rm="${i}">Remove</button></div></div>`).join('')+
+   `<label class="add-pic" for="file" id="addPic">+ Add pictures<br><span class="note">JPG, PNG or WebP</span></label>`;
+}
+$('#pics').addEventListener('click',e=>{
+  const c=e.target.closest('[data-cover]');if(c){const i=+c.dataset.cover;pics.unshift(pics.splice(i,1)[0]);drawPics()}
+  const r=e.target.closest('[data-rm]');if(r){pics.splice(+r.dataset.rm,1);drawPics()}
+});
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('convert')),'image/webp',.82)};
+  im.onerror=()=>rej(new Error('That file is not a picture we can read.'));im.src=u})}
+$('#file').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  const add=$('#addPic');add.textContent=`Uploading ${files.length}…`;
+  for(const f of files){
+    try{const blob=await shrink(f);const path=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.webp`;
+      const {error}=await sb.storage.from('products').upload(path,blob,{contentType:'image/webp',cacheControl:'31536000'});if(error)throw error;
+      pics.push(sb.storage.from('products').getPublicUrl(path).data.publicUrl);
+    }catch(err){toast('Upload failed: '+err.message)}
+  }
+  drawPics();
+};
+$('#edForm').onsubmit=async e=>{
+  e.preventDefault();const m=$('#eMsg');m.className='msg bad';
+  const row={name:$('#eName').value.trim(),price:parsePrice($('#ePrice').value),cat:$('#eCat').value,tag:$('#eTag').value,tone:$('#eTone').value,
+    descr:$('#eDesc').value.trim(),images:pics,visible:$('#eVis').checked,sold_out:$('#eSold').checked,sort:parseInt($('#eSort').value)||0};
+  if(row.name.length<2){m.textContent='Enter a product name.';return}
+  if(!row.price){m.textContent='Enter a price in naira, for example 150000.';return}
+  if(!pics.length){m.textContent='Add at least one picture.';return}
+  $('#eSave').disabled=true;m.className='msg';m.textContent='Saving…';
+  const q=cur?sb.from('products').update(row).eq('id',cur.id):sb.from('products').insert({...row,id:row.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-'+Math.random().toString(36).slice(2,6)});
+  const {error}=await q.select().single();$('#eSave').disabled=false;
+  if(error){m.className='msg bad';m.textContent='Not saved: '+error.message;return}
+  closeEd();toast(cur?'Product updated':'Product added to the shop');load();
+};
+$('#eDel').onclick=async()=>{
+  if(!cur||!confirm(`Delete "${cur.name}" from the shop? This can't be undone.`))return;
+  const {error}=await sb.from('products').delete().eq('id',cur.id);
+  if(error){toast('Not deleted: '+error.message);return}
+  const own=cur.images.filter(u=>u.includes('/storage/v1/object/public/products/')).map(u=>u.split('/products/').pop());
+  if(own.length)await sb.storage.from('products').remove(own);
+  closeEd();toast('Product deleted');load();
+};
+boot();
+</script>
+</body>
+</html>
